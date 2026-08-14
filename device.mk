@@ -3,13 +3,15 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Inherit from sm8650-common
+# Inherit from sm8850-common
 $(call inherit-product, device/xiaomi/sm8850-common/common.mk)
 
 # Get non-open-source specific aspects
 $(call inherit-product, vendor/xiaomi/myron/myron-vendor.mk)
 
-# Audio
+# Call miuicamera
+$(call inherit-product, device/xiaomi/myron-miuicamera/device.mk)
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/odm/resourcemanager_canoe_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_canoe/resourcemanager_canoe_mtp.xml \
     $(LOCAL_PATH)/configs/audio/resourcemanager_canoe_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/resourcemanager_canoe_mtp.xml \
