@@ -33,6 +33,15 @@ lib_fixups: lib_fixups_user_type = {
 }
 
 blob_fixups: blob_fixups_user_type = {
+    # Keep optional object-tracker tuning out of the shell-owned directory.
+    (
+        'odm/lib64/libvega_common.so',
+        'odm/lib64/libvega_common_ecd.so',
+    ): blob_fixup()
+        .binary_regex_replace(
+            rb'/data/local/tmp/objecttrack_params\.json',
+            b'/data/vendor/camera/objecttrack.json'.ljust(39, b'\0'),
+        ),
     'vendor/etc/sensors/hals.conf': blob_fixup()
         .regex_replace(r'sensors\.qsh\.so', 'sensors.qsh_wrapper.so'),
     'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl': blob_fixup()
