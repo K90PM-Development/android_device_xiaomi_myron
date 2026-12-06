@@ -4,6 +4,6 @@
 //
 
 runtime_resource_overlay {
-    name: "SettingsOverlayMyron",
+    name: "SystemUIResMyron",
     device_specific: true,
 }
