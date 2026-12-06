@@ -25,4 +25,7 @@
         <item>utran,9</item>
         <item>eutran,15</item>
     </string-array>
+
+    <!-- Number of physical SIM slots on the device (one pSIM and one eSIM). -->
+    <integer name="config_num_physical_slots">2</integer>
 </resources>

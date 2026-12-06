@@ -32,11 +32,9 @@ PRODUCT_PACKAGES += \
 
 # Euicc
 PRODUCT_PACKAGES += \
-    XiaomiEuicc \
-    XiaomiEsimSwitcher
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/permissions/privapp-permissions-euiccgoogle.xml:$(TARGET_COPY_OUT_PRODUCT)/etc/permissions/privapp-permissions-euiccgoogle.xml
+    EuiccGoogle \
+    EuiccPolicy \
+    EuiccPolicyXiaomi
 
 # Keymint
 PRODUCT_SOONG_NAMESPACES += \
