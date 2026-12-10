@@ -48,7 +48,9 @@ PRODUCT_PACKAGES += \
 # Properties
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/properties/odm_CN.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_CN.prop \
-    $(LOCAL_PATH)/configs/properties/odm_GL.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_GL.prop
+    $(LOCAL_PATH)/configs/properties/odm_GL.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_GL.prop \
+    $(LOCAL_PATH)/configs/properties/system_ext_CN.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_CN.prop \
+    $(LOCAL_PATH)/configs/properties/system_ext_GL.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_GL.prop
 
 # Sensors
 PRODUCT_PACKAGES += \

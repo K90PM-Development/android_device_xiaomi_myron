@@ -1,0 +1,2 @@
+# SKU
+import /system_ext/etc/system_ext_${ro.boot.hwc}.prop
