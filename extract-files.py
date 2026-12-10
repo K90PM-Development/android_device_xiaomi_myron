@@ -182,6 +182,13 @@ def blob_fixup_ovx9500_4k120(
             x = y = w = h = 0
 
         if fps == 120.0 and (w, h) == (3840, 2160):
+            # Ensure an already-cloned 4K120 mode does not advertise HFR (1),
+            # which hijacks Slow Motion (OpMode=1) from 1080p@240 / 720p@480.
+            if vals[77] < len(s3):
+                f77_off, f77_sz, _ = s3[vals[77]]
+                if f77_sz >= 4 and struct.unpack_from('<I', s1, f77_off)[0] == 1:
+                    struct.pack_into('<I', s1, f77_off, 0)
+                    _write_chromatix_blob(file_path, data[:0xD8], sec0, sec2, s1, s3)
             return
 
         if (
@@ -248,7 +255,6 @@ def blob_fixup_ovx9500_4k120(
     f49_k = src_vals[49] - m_start
     f51_k = src_vals[51] - m_start
     f53_k = src_vals[53] - m_start
-    f77_k = src_vals[77] - m_start
 
     child_reg_ks = {
         struct.unpack_from('<I', s1, s3[src_vals[f]][0] + 8)[0] - m_start
@@ -258,14 +264,12 @@ def blob_fixup_ovx9500_4k120(
     for k in range(m_count):
         o, l, r = s3[m_start + k]
         new_idx = new_start + k
-        if r == 0 and k != f77_k:
+        if r == 0:
             s3.append((o, l, 0))
             continue
 
         buf = bytearray(s1[o : o + l])
-        if k == f77_k:
-            struct.pack_into('<I', buf, 0, 1)
-        elif k in reg_data_k_overrides:
+        if k in reg_data_k_overrides:
             buf[:] = reg_data_k_overrides[k]
         elif k == f10_k:
             struct.pack_into('<IIII', buf, 0x11, 128, 456, 3840, 2160)
@@ -296,9 +300,21 @@ def blob_fixup_ovx9500_4k120(
         s1.extend(buf)
         s3.append((new_off, l, new_idx))
 
-    hdr = bytearray(data[:0xD8])
-    sec3 = b''.join(struct.pack('<III', *e) for e in s3)
-    sec1 = bytes(s1)
+    _write_chromatix_blob(file_path, data[:0xD8], sec0, sec2, s1, s3)
+
+
+def _write_chromatix_blob(
+    file_path: str,
+    header_bytes: bytes,
+    sec0: bytes,
+    sec2: bytes,
+    sec1_data: bytearray,
+    s3_entries: list[tuple[int, int, int]],
+) -> None:
+    """Serialize modified QTI Chromatix sections and update its CRC64 footer."""
+    hdr = bytearray(header_bytes)
+    sec3 = b''.join(struct.pack('<III', *e) for e in s3_entries)
+    sec1 = bytes(sec1_data)
 
     sec0_off = 0xD8
     sec3_off = sec0_off + len(sec0)
@@ -316,6 +332,58 @@ def blob_fixup_ovx9500_4k120(
     crc = _qti_crc64(body)
     with open(file_path, 'wb') as f:
         f.write(body + struct.pack('<Q', crc))
+
+
+# Clear unused stock mode-26/27 bits in the OVX9500 sensor driver library so
+# cloning 4K120 into resolution index 26 does not halve FLL or force dual-LBMF.
+_OVX9500_DRIVER_MODE26_PATCHES = (
+    (
+        bytes.fromhex('0b0490522a0080520b80a172'),
+        bytes.fromhex('0b0490522a0080521f2003d5'),
+    ),
+    (
+        bytes.fromhex('0c0698522821c41a0c80a172'),
+        bytes.fromhex('0c0698522821c41a1f2003d5'),
+    ),
+    (
+        bytes.fromhex('ac2882526ccca1728d25d41a'),
+        bytes.fromhex('ac2882526c4ca0728d25d41a'),
+    ),
+    (
+        bytes.fromhex('a48891522407a0728524cb1a'),
+        bytes.fromhex('a48891522401a0728524cb1a'),
+    ),
+    (
+        bytes.fromhex('0200000008000000110000001a000000'),
+        bytes.fromhex('020000000800000011000000ffffffff'),
+    ),
+)
+
+
+def blob_fixup_ovx9500_driver_modes(
+    ctx: BlobFixupCtx,
+    file: File,
+    file_path: str,
+    *args,
+    **kwargs,
+):
+    """Strip stale mode-26/27 special-case masks in OVX9500 sensor driver .so."""
+    with open(file_path, 'rb') as f:
+        data = f.read()
+
+    updated = data
+    for old, new in _OVX9500_DRIVER_MODE26_PATCHES:
+        if new in updated:
+            continue
+        if updated.count(old) != 1:
+            raise ValueError(
+                f'{file_path}: expected 1 match for {old.hex()}, found {updated.count(old)}'
+            )
+        updated = updated.replace(old, new, 1)
+
+    if updated != data:
+        with open(file_path, 'wb') as f:
+            f.write(updated)
 
 
 def blob_fixup_camx_4k120(
@@ -475,6 +543,11 @@ blob_fixups: blob_fixups_user_type = {
         'odm/lib64/camera/com.qti.sensormodule.myron_aac_ovx9500_wide_ii.bin',
     ): blob_fixup()
         .call(blob_fixup_ovx9500_4k120, need_tmp_dir=False),
+    (
+        'odm/lib64/camera/com.qti.sensor.myron_sunny_ovx9500_wide_i.so',
+        'odm/lib64/camera/com.qti.sensor.myron_aac_ovx9500_wide_ii.so',
+    ): blob_fixup()
+        .call(blob_fixup_ovx9500_driver_modes, need_tmp_dir=False),
     'odm/etc/camera/camxoverridesettings.txt': blob_fixup()
         .call(blob_fixup_camx_4k120, need_tmp_dir=False),
 }  # fmt: skip
