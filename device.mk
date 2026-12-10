@@ -70,8 +70,10 @@ PRODUCT_PACKAGES += \
     NfcOverlayMyron \
     SettingsOverlayMyron \
     SettingsProviderOverlayMyron \
+    SettingsProviderOverlayMyronCN \
     SystemUIResMyron \
-    WifiOverlayMyron
+    WifiOverlayMyron \
+    WifiOverlayMyronCN
 
 # Udfps
 TARGET_HAS_UDFPS := true
