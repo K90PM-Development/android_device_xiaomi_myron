@@ -3,4 +3,5 @@ ro.product.marketname=Poco F8 Ultra
 ro.product.odm.brand=Poco
 ro.product.odm.model=25102PCBEG
 ro.product.odm.name=myron_global
+ro.vendor.radio.build_region=global
 vendor.usb.product_string=Poco F8 Ultra
