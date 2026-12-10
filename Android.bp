@@ -5,3 +5,10 @@
 
 soong_namespace {
 }
+
+prebuilt_etc {
+    name: "init.myron.rc",
+    src: "rootdir/etc/init.myron.rc",
+    sub_dir: "init",
+    device_specific: true,
+}

@@ -34,7 +34,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     EuiccGoogle \
     EuiccPolicy \
-    EuiccPolicyXiaomi
+    EuiccPolicyXiaomi \
+    init.myron.rc
 
 # Keymint
 PRODUCT_SOONG_NAMESPACES += \

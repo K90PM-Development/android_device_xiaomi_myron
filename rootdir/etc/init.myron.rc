@@ -1,0 +1,7 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+on post-fs && property:ro.boot.hwc=CN
+    mount none /dev/null /product/etc/permissions/android.hardware.telephony.euicc.xml bind
