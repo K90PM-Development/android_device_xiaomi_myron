@@ -22,14 +22,11 @@ odm/etc/acdbdata/Mi/model9414_eai_int8_8850.eai
 
 # ADSP modules
 odm/etc/audio/mis_gameop_configs.bin
-odm/etc/audio/mis_head_spatial.bin
 odm/etc/audio/mis_head.bin
 odm/etc/audio/mis_powerop_configs.bin
-odm/etc/audio/mis_spk_spatial.bin
 odm/etc/audio/mis_spk.bin
 odm/etc/audio/misound_karaoke_res.bin
 odm/etc/audio/misound_karaokemix_res.bin
-odm/etc/audio/misoundsa_spk_config.bin
 odm/lib/rfsa/adsp/libadsp_jpege_skel.so
 odm/lib/rfsa/adsp/libaisupernight_ellc_cdsp_skel.so
 odm/lib/rfsa/adsp/libarc_htp_driver_skel.so
@@ -1476,7 +1473,6 @@ odm/etc/display/mdss_dsi_p11u_42_0d_0a_dsc_cmd_bl.json
 odm/etc/display/qdcm_calib_data_xiaomi_p11u_42_0d_0a_cmd_mode_dsc_dsi_panel.json
 
 # Dolby
-odm/etc/dolby/dax-default-spatializer.xml
 odm/etc/dolby/dax-default.xml
 odm/etc/surfaceflinger/dolby_vision.cfg
 odm/vendor/etc/dolby_vision.cfg
