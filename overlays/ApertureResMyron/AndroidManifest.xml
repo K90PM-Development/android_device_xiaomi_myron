@@ -3,6 +3,5 @@
     <application android:hasCode="false" />
     <overlay android:isStatic="true"
              android:priority="1"
-             android:targetPackage="org.lineageos.aperture"
-             android:targetName="MyronApertureOverlay" />
+             android:targetPackage="org.lineageos.aperture" />
 </manifest>
