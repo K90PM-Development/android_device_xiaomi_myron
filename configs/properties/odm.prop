@@ -1,6 +1,3 @@
-# Display
-persist.sys.miui_resolution=1200,2608,480
-
 # Touchfeature
 ro.vendor.touchfeature.type=247
 
