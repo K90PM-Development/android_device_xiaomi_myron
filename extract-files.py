@@ -445,7 +445,8 @@ blob_fixups: blob_fixups_user_type = {
             b'/data/vendor/camera/objecttrack.json'.ljust(39, b'\0'),
         ),
     'vendor/etc/sensors/hals.conf': blob_fixup()
-        .regex_replace(r'sensors\.qsh\.so', 'sensors.qsh_wrapper.so'),
+        .regex_replace(r'sensors\.qsh\.so', 'sensors.qsh_wrapper.so')
+        .regex_replace(r'(?m)^(vl53l8\.hal@2\.0\.so|sensors\.ultrasoundproximity\.so)\n', ''),
     'odm/bin/hw/vendor.xiaomi.sensor.citsensorservice.aidl': blob_fixup()
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v36.so')
         .replace_needed('android.hardware.graphics.common-V6-ndk.so',
@@ -481,10 +482,7 @@ blob_fixups: blob_fixups_user_type = {
        'odm/lib64/camera/components/com.qti.node.dewarp.so',
        'odm/lib64/vendor.qti.hardware.camera.offlinecamera-service-impl.so',
     ): blob_fixup()
-        .replace_needed(
-            'android.hardware.graphics.allocator-V1-ndk.so',
-            'android.hardware.graphics.allocator-V2-ndk.so'
-        ),
+        .remove_needed('android.hardware.graphics.allocator-V1-ndk.so'),
     (
        'vendor/lib64/vendor.xiaomi.hardware.camera.injection-V1-ndk.so',
        'vendor/lib64/vendor.xiaomi.hardware.camera.injection-client.so',
