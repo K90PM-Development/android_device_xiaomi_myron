@@ -9,7 +9,8 @@ $(call inherit-product, device/xiaomi/sm8850-common/common.mk)
 # Recovery touch processing uses these libraries before vendor is mounted.
 PRODUCT_PACKAGES += \
     libbinder.recovery \
-    libhardware.recovery
+    libhardware.recovery \
+    libjsoncpp.recovery
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.recovery.myron.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.myron.rc

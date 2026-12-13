@@ -1580,6 +1580,8 @@ odm/firmware/glove_model.tflite
 
 # Touchscreen (Recovery)
 odm/bin/toucheventcheck:recovery/root/system/bin/toucheventcheck;MAKE_COPY_RULE_ONLY
+vendor/lib64/libmisight.so:recovery/root/system/lib64/libmisight.so;MAKE_COPY_RULE_ONLY
+odm/lib64/libtensorflowlite_touch_c.so:recovery/root/vendor/odm/lib64/libtensorflowlite_touch_c.so;MAKE_COPY_RULE_ONLY
 odm/lib64/libtouchreport_alg.so:recovery/root/vendor/odm/lib64/libtouchreport_alg.so;MAKE_COPY_RULE_ONLY
 odm/lib64/libtouchreport_hal.so:recovery/root/vendor/odm/lib64/libtouchreport_hal.so;MAKE_COPY_RULE_ONLY
 odm/lib64/libtouchreport_sensor.so:recovery/root/vendor/odm/lib64/libtouchreport_sensor.so;MAKE_COPY_RULE_ONLY
