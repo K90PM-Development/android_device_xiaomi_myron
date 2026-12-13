@@ -44,15 +44,23 @@ int64_t NowNs() {
 SensorsSubHal::SensorsSubHal()
     : lib_handle_(dlopen(kLibName, RTLD_NOW), [](void* p) {
           if (p) dlclose(p);
-      }) {
+      }),
+      proxy_(new CallbackProxy(*this)) {
     if (!lib_handle_) {
-        LOG(FATAL) << __func__ << ": dlopen " << kLibName << " failed, exiting";
+        LOG(FATAL) << __func__ << ": dlopen " << kLibName << " failed: " << dlerror();
     }
 
     auto get_sub_hal = reinterpret_cast<ISensorsSubHal* (*)(uint32_t*)>(
             dlsym(lib_handle_.get(), "sensorsHalGetSubHal_2_1"));
-    uint32_t version;
+    if (!get_sub_hal) {
+        LOG(FATAL) << __func__ << ": dlsym sensorsHalGetSubHal_2_1 failed: " << dlerror();
+    }
+
+    uint32_t version = 0;
     impl_ = get_sub_hal(&version);
+    if (!impl_ || version != SUB_HAL_2_1_VERSION) {
+        LOG(FATAL) << __func__ << ": invalid sub-HAL impl=" << impl_ << " version=" << version;
+    }
 }
 
 Return<Result> SensorsSubHal::setOperationMode(OperationMode mode) {
@@ -62,23 +70,39 @@ Return<Result> SensorsSubHal::setOperationMode(OperationMode mode) {
 Return<Result> SensorsSubHal::activate(int32_t sensor_handle, bool enabled) {
     std::lock_guard<std::mutex> control_lock(control_mutex_);
     if (IsRearLight(sensor_handle)) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        fw_rear_.active = enabled;
-    } else {
-        Result ret = impl_->activate(sensor_handle, enabled);
+        {
+            std::lock_guard<std::mutex> lock(mutex_);
+            fw_rear_.active = enabled;
+        }
+        return UpdateRearLight();
+    }
+
+    Result ret = impl_->activate(sensor_handle, enabled);
+    bool front = false;
+    {
         std::lock_guard<std::mutex> lock(mutex_);
         auto it = front_lights_.find(sensor_handle);
         if (it == front_lights_.end() || ret != Result::OK) return ret;
         it->second.active = enabled;
         it->second.has_lux = false;
+        front = true;
     }
-    return UpdateRearLight();
+    if (front) {
+        Result rear_ret = UpdateRearLight();
+        if (rear_ret != Result::OK) {
+            LOG(WARNING) << __func__ << ": UpdateRearLight failed: " << static_cast<int>(rear_ret);
+        }
+    }
+    return ret;
 }
 
 Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_period_ns,
                                     int64_t max_report_latency_ns) {
     std::lock_guard<std::mutex> control_lock(control_mutex_);
     if (IsRearLight(sensor_handle)) {
+        if (sampling_period_ns <= 0 || max_report_latency_ns < 0) {
+            return Result::BAD_VALUE;
+        }
         {
             std::lock_guard<std::mutex> lock(mutex_);
             fw_rear_.sampling_period_ns = sampling_period_ns;
@@ -104,6 +128,12 @@ Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_peri
 }
 
 Return<Result> SensorsSubHal::flush(int32_t sensor_handle) {
+    if (IsRearLight(sensor_handle)) {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (!fw_rear_.active) {
+            return Result::INVALID_OPERATION;
+        }
+    }
     return impl_->flush(sensor_handle);
 }
 
@@ -174,29 +204,54 @@ const std::string SensorsSubHal::getName() {
 }
 
 Return<Result> SensorsSubHal::initialize(const sp<IHalProxyCallback>& hal_proxy_callback) {
-    hal_proxy_callback_ = hal_proxy_callback;
-    return impl_->initialize(this);
+    if (hal_proxy_callback == nullptr) return Result::BAD_VALUE;
+    std::lock_guard<std::mutex> control_lock(control_mutex_);
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        hal_proxy_callback_ = hal_proxy_callback;
+        for (auto& [handle, front] : front_lights_) {
+            front.active = false;
+            front.has_lux = false;
+            front.timestamp = 0;
+        }
+        fw_rear_.active = false;
+        rear_on_ = false;
+        rear_batched_ = false;
+        rear_sampling_period_ns_ = 0;
+        rear_valid_ = false;
+    }
+    return impl_->initialize(proxy_);
+}
+
+sp<IHalProxyCallback> SensorsSubHal::GetCallback() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return hal_proxy_callback_;
 }
 
 Return<void> SensorsSubHal::onDynamicSensorsConnected(
         const hidl_vec<V1_0::SensorInfo>& sensor_infos) {
-    return hal_proxy_callback_->onDynamicSensorsConnected(sensor_infos);
+    auto cb = GetCallback();
+    return cb ? cb->onDynamicSensorsConnected(sensor_infos) : Void();
 }
 
 Return<void> SensorsSubHal::onDynamicSensorsDisconnected(const hidl_vec<int32_t>& sensor_handles) {
-    return hal_proxy_callback_->onDynamicSensorsDisconnected(sensor_handles);
+    auto cb = GetCallback();
+    return cb ? cb->onDynamicSensorsDisconnected(sensor_handles) : Void();
 }
 
 Return<void> SensorsSubHal::onDynamicSensorsConnected_2_1(
         const hidl_vec<V2_1::SensorInfo>& sensor_infos) {
-    return hal_proxy_callback_->onDynamicSensorsConnected_2_1(sensor_infos);
+    auto cb = GetCallback();
+    return cb ? cb->onDynamicSensorsConnected_2_1(sensor_infos) : Void();
 }
 
 void SensorsSubHal::postEvents(const std::vector<Event>& events, ScopedWakelock wakelock) {
-    std::vector<Event> out, synth, synth_wake_up;
+    std::vector<Event> out, synth_wake_up;
+    sp<IHalProxyCallback> cb;
     out.reserve(events.size());
     {
         std::lock_guard<std::mutex> lock(mutex_);
+        cb = hal_proxy_callback_;
         for (auto event : events) {
             if (rear_handle_ < 0) {
                 out.push_back(event);
@@ -218,13 +273,16 @@ void SensorsSubHal::postEvents(const std::vector<Event>& events, ScopedWakelock 
                     std::fill_n(fused.u.data.data(), fused.u.data.size(), 0.f);
                     fused.u.scalar = lux;
                     front.timestamp = fused.timestamp;
-                    (front.wake_up ? synth_wake_up : synth).push_back(fused);
+                    (front.wake_up ? synth_wake_up : out).push_back(fused);
                 }
             } else if (auto it = front_lights_.find(event.sensorHandle);
                        it != front_lights_.end() && event.sensorType == SensorType::LIGHT) {
                 auto& front = it->second;
                 front.lux = event.u.scalar;
                 front.has_lux = true;
+                if (front.timestamp > 0) {
+                    event.timestamp = std::max(event.timestamp, front.timestamp + 1);
+                }
                 front.timestamp = event.timestamp;
                 front.sent_lux = FuseLux(front.lux);
                 event.u.scalar = front.sent_lux;
@@ -235,18 +293,17 @@ void SensorsSubHal::postEvents(const std::vector<Event>& events, ScopedWakelock 
         }
     }
 
-    if (!out.empty()) hal_proxy_callback_->postEvents(out, std::move(wakelock));
-    if (!synth.empty()) {
-        hal_proxy_callback_->postEvents(synth, hal_proxy_callback_->createScopedWakelock(false));
-    }
+    if (!cb) return;
+    if (!out.empty()) cb->postEvents(out, std::move(wakelock));
     if (!synth_wake_up.empty()) {
-        hal_proxy_callback_->postEvents(synth_wake_up,
-                                        hal_proxy_callback_->createScopedWakelock(true));
+        cb->postEvents(synth_wake_up, cb->createScopedWakelock(true));
     }
 }
 
 ScopedWakelock SensorsSubHal::createScopedWakelock(bool lock) {
-    return hal_proxy_callback_->createScopedWakelock(lock);
+    auto cb = GetCallback();
+    CHECK(cb != nullptr) << "createScopedWakelock called before initialize";
+    return cb->createScopedWakelock(lock);
 }
 
 bool SensorsSubHal::IsRearLight(int32_t sensor_handle) {

@@ -27,7 +27,7 @@ using ::android::hardware::sensors::V2_1::Event;
 using ::android::hardware::sensors::V2_1::implementation::IHalProxyCallback;
 using ::android::hardware::sensors::V2_1::implementation::ISensorsSubHal;
 
-class SensorsSubHal : public ISensorsSubHal, public IHalProxyCallback {
+class SensorsSubHal : public ISensorsSubHal {
   public:
     SensorsSubHal();
 
@@ -50,17 +50,41 @@ class SensorsSubHal : public ISensorsSubHal, public IHalProxyCallback {
     const std::string getName() override;
     Return<Result> initialize(const sp<IHalProxyCallback>& hal_proxy_callback) override;
 
-    // ISensorsCallback
-    Return<void> onDynamicSensorsConnected(const hidl_vec<V1_0::SensorInfo>& sensor_infos) override;
-    Return<void> onDynamicSensorsDisconnected(const hidl_vec<int32_t>& sensor_handles) override;
-    Return<void> onDynamicSensorsConnected_2_1(
-            const hidl_vec<V2_1::SensorInfo>& sensor_infos) override;
-
-    // IHalProxyCallback
-    void postEvents(const std::vector<Event>& events, ScopedWakelock wakelock) override;
-    ScopedWakelock createScopedWakelock(bool lock) override;
-
   private:
+    class CallbackProxy : public IHalProxyCallback {
+      public:
+        explicit CallbackProxy(SensorsSubHal& parent) : parent_(parent) {}
+
+        Return<void> onDynamicSensorsConnected(
+                const hidl_vec<V1_0::SensorInfo>& sensor_infos) override {
+            return parent_.onDynamicSensorsConnected(sensor_infos);
+        }
+        Return<void> onDynamicSensorsDisconnected(
+                const hidl_vec<int32_t>& sensor_handles) override {
+            return parent_.onDynamicSensorsDisconnected(sensor_handles);
+        }
+        Return<void> onDynamicSensorsConnected_2_1(
+                const hidl_vec<V2_1::SensorInfo>& sensor_infos) override {
+            return parent_.onDynamicSensorsConnected_2_1(sensor_infos);
+        }
+        void postEvents(const std::vector<Event>& events, ScopedWakelock wakelock) override {
+            parent_.postEvents(events, std::move(wakelock));
+        }
+        ScopedWakelock createScopedWakelock(bool lock) override {
+            return parent_.createScopedWakelock(lock);
+        }
+
+      private:
+        SensorsSubHal& parent_;
+    };
+
+    Return<void> onDynamicSensorsConnected(const hidl_vec<V1_0::SensorInfo>& sensor_infos);
+    Return<void> onDynamicSensorsDisconnected(const hidl_vec<int32_t>& sensor_handles);
+    Return<void> onDynamicSensorsConnected_2_1(const hidl_vec<V2_1::SensorInfo>& sensor_infos);
+    void postEvents(const std::vector<Event>& events, ScopedWakelock wakelock);
+    ScopedWakelock createScopedWakelock(bool lock);
+    sp<IHalProxyCallback> GetCallback();
+
     struct FrontLight {
         bool wake_up = false;
         bool active = false;
@@ -83,7 +107,8 @@ class SensorsSubHal : public ISensorsSubHal, public IHalProxyCallback {
     bool IsTorchSuppressed();
 
     std::unique_ptr<void, std::function<void(void*)>> lib_handle_;
-    V2_1::implementation::ISensorsSubHal* impl_;
+    V2_1::implementation::ISensorsSubHal* impl_ = nullptr;
+    sp<IHalProxyCallback> proxy_;
     sp<IHalProxyCallback> hal_proxy_callback_;
 
     std::mutex control_mutex_;
