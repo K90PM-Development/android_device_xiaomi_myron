@@ -393,24 +393,31 @@ def blob_fixup_camx_4k120(
     *args,
     **kwargs,
 ):
-    """Append 0@8@120 to VideoSizeCustom in camxoverridesettings.txt."""
+    """Append 4K120 resolution and EIS entries in camxoverridesettings.txt."""
     with open(file_path, 'r', newline='', encoding='utf-8') as f:
         content = f.read()
 
-    def _add_4k120(match: re.Match[str]) -> str:
-        line = match.group(1)
-        if re.search(r'(?:^|[=|])0@8@120(?:\||$)', line):
-            return match.group(0)
-        return f'{line}|0@8@120{match.group(2)}'
+    updated = content
+    for key, value in (
+        ('VideoSizeCustom', '0@8@120'),
+        ('vsquality', '8@120'),
+    ):
+        def _append_value(match: re.Match[str], val: str = value) -> str:
+            line = match.group(1)
+            if re.search(rf'(?:^|[=|]){re.escape(val)}(?:\||$)', line):
+                return match.group(0)
+            sep = '' if line.endswith('=') else '|'
+            return f'{line}{sep}{val}{match.group(2)}'
 
-    updated, count = re.subn(
-        r'^([ \t]*VideoSizeCustom[ \t]*=[^\r\n]*?)([ \t]*\r?)$',
-        _add_4k120,
-        content,
-        flags=re.MULTILINE,
-    )
-    if count == 0:
-        raise ValueError(f'{file_path}: VideoSizeCustom not found')
+        updated, count = re.subn(
+            rf'^([ \t]*{key}[ \t]*=[^\r\n]*?)([ \t]*\r?)$',
+            _append_value,
+            updated,
+            flags=re.MULTILINE,
+        )
+        if count == 0:
+            raise ValueError(f'{file_path}: {key} not found')
+
     if updated != content:
         with open(file_path, 'w', newline='', encoding='utf-8') as f:
             f.write(updated)
