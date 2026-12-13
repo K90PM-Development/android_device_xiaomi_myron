@@ -831,9 +831,6 @@
                 <priority>1</priority>
                 <channels>1</channels>
                 <snd_device_name>speaker-mono-2</snd_device_name>
-            </usecase>
-            <usecase>
-                <name>PAL_STREAM_VOICE_CALL</name>
                 <custom-config key="crsCall">
                     <priority>1</priority>
                     <channels>2</channels>

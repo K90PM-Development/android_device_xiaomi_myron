@@ -151,7 +151,7 @@ SPDX-License-Identifier: BSD-3-Clause-Clear
         <devicePort tagName="fm_out" deviceType="OUT_FM" role="sink" attached="true">
             <profile samplingRates="48000" channelLayouts="LAYOUT_MONO LAYOUT_STEREO" formatType="PCM" pcmType="INT_16_BIT" />
         </devicePort>
-        <!-- A2DP is software-encoded on songyuan (persist.bluetooth.a2dp_offload.disabled).
+        <!-- A2DP is software-encoded on myron (persist.bluetooth.a2dp_offload.disabled).
              Qualcomm's offload path puts SBC, AAC, aptX and aptX HD through PAL's
              BtFormat_GENERIC graph, which plays only the left channel. The audio policy
              picks this offload port whenever a codec's format is listed here, so every

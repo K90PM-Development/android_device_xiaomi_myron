@@ -497,9 +497,6 @@
                 </custom-config>
             </usecase>
             <usecase>
-                <name>PAL_STREAM_LOOPBACK</name>
-            </usecase>
-            <usecase>
                 <name>PAL_STREAM_ULTRA_LOW_LATENCY</name>
                 <custom-config key="dual-mic">
                     <channels>2</channels>
@@ -950,9 +947,6 @@
                 <priority>1</priority>
                 <channels>3</channels>
                 <snd_device_name>speaker-mono-2</snd_device_name>
-            </usecase>
-            <usecase>
-                <name>PAL_STREAM_VOICE_CALL</name>
                 <custom-config key="crsCall">
                     <priority>1</priority>
                     <channels>3</channels>
