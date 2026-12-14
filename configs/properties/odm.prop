@@ -10,3 +10,18 @@ ro.vendor.proxcal.factor=2.84
 
 # SKU
 import /odm/etc/odm_${ro.boot.hwc}.prop
+
+# Audio / Bose 2.1 / Spatializer
+ro.vendor.audio.bose.effect.enable=true
+persist.vendor.audio.supereffect.enable=true
+vendor.audio.effect_policy.support=true
+ro.vendor.dolby.dap_bypassed_on_tiny_volume=false
+ro.audio.spatializer_enabled=false
+persist.vendor.audio.spatializer.enable=false
+persist.vendor.audio.cinema.support=true
+vendor.audio.mute.delay.us=50000
+vendor.audio.unmute.delay.us=300000
+vendor.audio.start.boost=true
+persist.vendor.audio.spf_restart=true
+ro.vendor.audio.hifi.config=13
+ro.vendor.audio.clean_speaker=true
