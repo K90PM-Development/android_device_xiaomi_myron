@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Calib_Data>
+  <module name="version">
+    <version>25092901</version>
+  </module>
+  <module name="sr">
+    <gain>128</gain>
+  </module>
+  <module name="cce">
+    <low_gain>18</low_gain>
+    <mid_gain>37</mid_gain>
+    <high_gain>64</high_gain>
+  </module>
+  <module name="nr">
+    <low>24,10,10,10,10,10,10,10,10,10</low>
+    <mid>24,10,10,10,10,10,10,10,10,10</mid>
+    <high>24,10,10,10,10,10,10,10,10,10</high>
+  </module>
+  <module name="sdr2hdr">
+    <gain>128</gain>
+    <ble_gain>32</ble_gain>
+  </module>
+  <module name="display_color">
+    <color name="main0">
+      <saturation>512</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main1">
+      <saturation>512</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main2">
+      <saturation>560</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main3">
+      <saturation>512</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main4">
+      <saturation>560</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main5">
+      <saturation>560</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main6">
+      <saturation>560</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+    <color name="main7">
+      <saturation>560</saturation>
+      <contrast>512</contrast>
+      <brightness>128</brightness>
+      <skin_hh>128</skin_hh>
+      <skin_hs>512</skin_hs>
+    </color>
+  </module>
+  <module name="disp_sdr2hdr_curve">
+    <curve name="00">
+      <dark>0,16,30,45,62,79,96,115,134,151,166,183,198,209,221,233,243,255</dark>
+      <normal>0,14,27,37,50,65,82,104,124,141,158,174,189,201,215,230,243,255</normal>
+      <light>0,13,25,31,40,54,68,86,102,120,136,153,171,191,209,226,241,255</light>
+    </curve>
+    <curve name="01">
+      <dark>0,17,36,54,73,93,112,130,147,161,174,187,200,212,222,230,241,255</dark>
+      <normal>0,15,30,43,57,73,90,108,125,141,157,173,188,201,214,226,240,255</normal>
+      <light>0,14,24,32,43,57,71,86,102,119,136,155,171,188,203,220,237,255</light>
+    </curve>
+    <curve name="02">
+      <dark>0,16,30,45,64,85,104,121,140,157,173,187,199,208,218,231,242,255</dark>
+      <normal>0,15,28,39,53,68,88,108,130,149,166,181,192,203,214,229,242,255</normal>
+      <light>0,15,26,36,48,62,77,93,109,124,140,156,173,191,209,226,241,255</light>
+    </curve>
+    <curve name="03">
+      <dark>0,15,30,45,60,75,90,105,120,135,150,165,180,195,210,225,240,255</dark>
+      <normal>0,15,30,45,60,75,90,105,120,135,147,156,166,179,193,209,227,255</normal>
+      <light>0,15,30,45,60,75,90,105,120,135,141,148,155,166,180,195,214,255</light>
+    </curve>
+    <curve name="04">
+      <dark>0,16,30,45,64,85,104,121,140,157,173,187,199,208,218,231,242,255</dark>
+      <normal>0,15,28,39,53,68,88,108,130,149,166,181,192,203,214,229,242,255</normal>
+      <light>0,15,26,36,48,62,77,93,109,124,140,156,173,191,209,226,241,255</light>
+    </curve>
+    <curve name="05">
+      <dark>0,16,30,45,64,85,104,121,140,157,173,187,199,208,218,231,242,255</dark>
+      <normal>0,15,28,39,53,68,88,108,130,149,166,181,192,203,214,229,242,255</normal>
+      <light>0,15,26,36,48,62,77,93,109,124,140,156,173,191,209,226,241,255</light>
+    </curve>
+    <curve name="06">
+      <dark>0,16,30,45,64,79,96,113,130,146,162,177,192,205,218,231,242,255</dark>
+      <normal>0,15,28,40,55,70,88,106,124,140,156,171,186,200,213,228,242,255</normal>
+      <light>0,15,26,36,49,64,80,95,112,128,143,159,174,191,208,224,241,255</light>
+    </curve>
+    <curve name="07">
+      <dark>0,16,30,45,64,85,104,121,140,157,173,187,199,208,218,231,242,255</dark>
+      <normal>0,15,28,39,53,68,88,108,130,149,166,181,192,203,214,229,242,255</normal>
+      <light>0,15,26,36,48,62,77,93,109,124,140,156,173,191,209,226,241,255</light>
+    </curve>
+  </module>
+  <module name="darkmode">
+    <darkmode name="00">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>64,128,128,80,64,32,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="01">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="02">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="03">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="04">
+      <low>64,64,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="05">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="06">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="07">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="08">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+    <darkmode name="09">
+      <low>128,255,255,160,128,64,0,0</low>
+      <high>16,32,32,20,16,8,0,0</high>
+      <rev>70,90,100,140</rev>
+    </darkmode>
+  </module>
+</Calib_Data>

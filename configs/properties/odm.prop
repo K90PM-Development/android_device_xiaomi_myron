@@ -25,3 +25,6 @@ vendor.audio.start.boost=true
 persist.vendor.audio.spf_restart=true
 ro.vendor.audio.hifi.config=13
 ro.vendor.audio.clean_speaker=true
+
+# Display / Novatek D2
+ro.vendor.display.dualDPU.support=true
