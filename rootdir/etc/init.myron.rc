@@ -5,3 +5,4 @@
 
 on post-fs && property:ro.boot.hwc=CN
     mount none /dev/null /product/etc/permissions/android.hardware.telephony.euicc.xml bind
+    mount none /dev/null /product/etc/permissions/android.hardware.telephony.euicc.mep.xml bind
