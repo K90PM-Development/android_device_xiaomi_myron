@@ -366,7 +366,7 @@
 
     <path name="speaker-mic">
         <path name="bot-main-dmic" />
-        <ctl name="TX_DEC2 Volume" value="85" />
+        <ctl name="TX_DEC2 Volume" value="92" />
     </path>
 
     <path name="speaker-mic-liquid">
@@ -384,6 +384,7 @@
 
     <path name="handset-mic">
         <path name="bot-main-dmic" />
+        <ctl name="TX_DEC2 Volume" value="92" />
     </path>
     <path name="handset-mic-unprocessed">
         <path name="bot-main-dmic" />
@@ -508,10 +509,10 @@
     <!-- Dual MIC devices -->
     <path name="handset-dmic-endfire">
         <path name="bot-main-dmic" />
-        <ctl name="TX_DEC2 Volume" value="84" />
+        <ctl name="TX_DEC2 Volume" value="92" />
 
         <path name="top-dmic" />
-        <ctl name="TX_DEC1 Volume" value="84" />
+        <ctl name="TX_DEC1 Volume" value="92" />
     </path>
 
     <!-- Dual ADC MIC devices -->
@@ -594,6 +595,8 @@
          <ctl name="TX DMIC MUX1" value="DMIC0" />
          <ctl name="TX_AIF1_CAP Mixer DEC2" value="1" />
          <ctl name="TX DMIC MUX2" value="DMIC1" />
+         <ctl name="TX_DEC1 Volume" value="92" />
+         <ctl name="TX_DEC2 Volume" value="92" />
     </path>
 
     <path name="dmic-broadside">
@@ -611,9 +614,9 @@
     <path name="handset-tmic-endfire">
         <path name="handset-dmic-endfire" />
         <path name="back-dmic" />
-        <ctl name="TX_DEC1 Volume" value="84" />
-        <ctl name="TX_DEC2 Volume" value="84" />
-        <ctl name="TX_DEC4 Volume" value="84" />
+        <ctl name="TX_DEC1 Volume" value="92" />
+        <ctl name="TX_DEC2 Volume" value="92" />
+        <ctl name="TX_DEC4 Volume" value="92" />
     </path>
 
     <path name="speaker-tmic-endfire">
@@ -629,6 +632,9 @@
         <ctl name="TX DMIC MUX2" value="DMIC2" />
         <ctl name="TX_AIF1_CAP Mixer DEC3" value="1" />
         <ctl name="TX DMIC MUX3" value="DMIC3" />
+        <ctl name="TX_DEC1 Volume" value="92" />
+        <ctl name="TX_DEC2 Volume" value="92" />
+        <ctl name="TX_DEC3 Volume" value="92" />
     </path>
 
     <path name="speaker-tmic">
@@ -638,6 +644,9 @@
         <ctl name="TX DMIC MUX2" value="DMIC2" />
         <ctl name="TX_AIF1_CAP Mixer DEC3" value="1" />
         <ctl name="TX DMIC MUX3" value="DMIC3" />
+        <ctl name="TX_DEC1 Volume" value="92" />
+        <ctl name="TX_DEC2 Volume" value="92" />
+        <ctl name="TX_DEC3 Volume" value="92" />
     </path>
 
     <path name="voice-speaker-tmic">
@@ -655,6 +664,10 @@
         <ctl name="TX DMIC MUX3" value="DMIC3" />
         <ctl name="TX_AIF1_CAP Mixer DEC4" value="1" />
         <ctl name="TX DMIC MUX4" value="DMIC0" />
+        <ctl name="TX_DEC1 Volume" value="92" />
+        <ctl name="TX_DEC2 Volume" value="92" />
+        <ctl name="TX_DEC3 Volume" value="92" />
+        <ctl name="TX_DEC4 Volume" value="92" />
     </path>
 
     <path name="speaker-qmic-liquid">
