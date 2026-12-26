@@ -12,6 +12,8 @@
 #include <unistd.h>
 
 #include <algorithm>
+#include <cmath>
+#include <cstdint>
 
 using ::android::base::StringPrintf;
 using ::android::hardware::sensors::V1_0::SensorFlagBits;
@@ -63,6 +65,11 @@ SensorsSubHal::SensorsSubHal()
     }
 }
 
+SensorsSubHal::~SensorsSubHal() {
+    impl_ = nullptr;
+    lib_handle_.reset();
+}
+
 Return<Result> SensorsSubHal::setOperationMode(OperationMode mode) {
     return impl_->setOperationMode(mode);
 }
@@ -70,11 +77,18 @@ Return<Result> SensorsSubHal::setOperationMode(OperationMode mode) {
 Return<Result> SensorsSubHal::activate(int32_t sensor_handle, bool enabled) {
     std::lock_guard<std::mutex> control_lock(control_mutex_);
     if (IsRearLight(sensor_handle)) {
+        FrameworkRear prev_fw_rear;
         {
             std::lock_guard<std::mutex> lock(mutex_);
+            prev_fw_rear = fw_rear_;
             fw_rear_.active = enabled;
         }
-        return UpdateRearLight();
+        Result ret = UpdateRearLight();
+        if (ret != Result::OK) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            fw_rear_ = prev_fw_rear;
+        }
+        return ret;
     }
 
     Result ret = impl_->activate(sensor_handle, enabled);
@@ -103,13 +117,23 @@ Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_peri
         if (sampling_period_ns <= 0 || max_report_latency_ns < 0) {
             return Result::BAD_VALUE;
         }
+        FrameworkRear prev_fw_rear;
+        bool prev_rear_batched;
         {
             std::lock_guard<std::mutex> lock(mutex_);
+            prev_fw_rear = fw_rear_;
+            prev_rear_batched = rear_batched_;
             fw_rear_.sampling_period_ns = sampling_period_ns;
             fw_rear_.max_report_latency_ns = max_report_latency_ns;
-            rear_batched_ = false;
+            if (fw_rear_.active) rear_batched_ = false;
         }
-        return UpdateRearLight();
+        Result ret = UpdateRearLight();
+        if (ret != Result::OK) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            fw_rear_ = prev_fw_rear;
+            rear_batched_ = prev_rear_batched;
+        }
+        return ret;
     }
 
     Result ret = impl_->batch(sensor_handle, sampling_period_ns, max_report_latency_ns);
@@ -119,15 +143,23 @@ Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_peri
         auto it = front_lights_.find(sensor_handle);
         if (it != front_lights_.end() && ret == Result::OK) {
             it->second.sampling_period_ns = sampling_period_ns;
-            rear_batched_ = false;
-            front = true;
+            if (it->second.active) {
+                rear_batched_ = false;
+                front = true;
+            }
         }
     }
-    if (front) UpdateRearLight();
+    if (front) {
+        Result rear_ret = UpdateRearLight();
+        if (rear_ret != Result::OK) {
+            LOG(WARNING) << __func__ << ": UpdateRearLight failed: " << static_cast<int>(rear_ret);
+        }
+    }
     return ret;
 }
 
 Return<Result> SensorsSubHal::flush(int32_t sensor_handle) {
+    std::lock_guard<std::mutex> control_lock(control_mutex_);
     if (IsRearLight(sensor_handle)) {
         std::lock_guard<std::mutex> lock(mutex_);
         if (!fw_rear_.active) {
@@ -157,21 +189,41 @@ Return<void> SensorsSubHal::getSensorsList_2_1(ISensors::getSensorsList_2_1_cb _
     impl_->getSensorsList_2_1([&](const auto& list) { sensors = list; });
 
     std::lock_guard<std::mutex> lock(mutex_);
+    int32_t prev_rear_handle = rear_handle_;
+    rear_handle_ = -1;
     float rear_max_range = 0;
     for (const auto& sensor : sensors) {
         if (sensor.typeAsString == kRearLightType && !(sensor.flags & SensorFlagBits::WAKE_UP)) {
             rear_handle_ = sensor.sensorHandle;
             rear_max_range = sensor.maxRange;
+            break;
         }
     }
-    if (rear_handle_ < 0) {
-        LOG(WARNING) << "no " << kRearLightType << ", passing through";
+    if (rear_handle_ != prev_rear_handle) {
+        rear_on_ = false;
+        rear_batched_ = false;
+        rear_sampling_period_ns_ = 0;
+        rear_max_report_latency_ns_ = 0;
+        rear_valid_ = false;
     }
-    for (auto& sensor : sensors) {
-        if (sensor.type != SensorType::LIGHT || rear_handle_ < 0) continue;
-        front_lights_[sensor.sensorHandle].wake_up = sensor.flags & SensorFlagBits::WAKE_UP;
-        sensor.maxRange = std::max(sensor.maxRange, rear_max_range);
-        LOG(INFO) << "fusing " << sensor.name << " with rear light sensor";
+    if (rear_handle_ < 0) {
+        front_lights_.clear();
+        LOG(WARNING) << "no " << kRearLightType << ", passing through";
+    } else {
+        std::map<int32_t, FrontLight> updated_front_lights;
+        for (auto& sensor : sensors) {
+            if (sensor.type != SensorType::LIGHT) continue;
+            if (updated_front_lights.find(sensor.sensorHandle) == updated_front_lights.end()) {
+                auto& entry = updated_front_lights[sensor.sensorHandle];
+                if (auto it = front_lights_.find(sensor.sensorHandle); it != front_lights_.end()) {
+                    entry = it->second;
+                }
+                entry.wake_up = sensor.flags & SensorFlagBits::WAKE_UP;
+                LOG(INFO) << "fusing " << sensor.name << " with rear light sensor";
+            }
+            sensor.maxRange = std::max(sensor.maxRange, rear_max_range);
+        }
+        front_lights_ = std::move(updated_front_lights);
     }
 
     _hidl_cb(sensors);
@@ -195,7 +247,9 @@ Return<void> SensorsSubHal::debug(const hidl_handle& fd, const hidl_vec<hidl_str
         out += StringPrintf("  front 0x%x active=%d lux=%.1f sent=%.1f\n", handle, front.active,
                             front.lux, front.sent_lux);
     }
-    write(fd->data[0], out.c_str(), out.size());
+    if (write(fd->data[0], out.c_str(), out.size()) < 0) {
+        PLOG(WARNING) << __func__ << ": write failed";
+    }
     return Void();
 }
 
@@ -218,6 +272,7 @@ Return<Result> SensorsSubHal::initialize(const sp<IHalProxyCallback>& hal_proxy_
         rear_on_ = false;
         rear_batched_ = false;
         rear_sampling_period_ns_ = 0;
+        rear_max_report_latency_ns_ = 0;
         rear_valid_ = false;
     }
     return impl_->initialize(proxy_);
@@ -252,13 +307,14 @@ void SensorsSubHal::postEvents(const std::vector<Event>& events, ScopedWakelock 
     {
         std::lock_guard<std::mutex> lock(mutex_);
         cb = hal_proxy_callback_;
-        for (auto event : events) {
+        for (const auto& event : events) {
             if (rear_handle_ < 0) {
                 out.push_back(event);
             } else if (event.sensorHandle == rear_handle_) {
                 if (fw_rear_.active) out.push_back(event);
                 if (event.sensorType == SensorType::META_DATA || !rear_on_) continue;
-                rear_lux_ = event.u.data[0];
+                if (!std::isfinite(event.u.scalar)) continue;
+                rear_lux_ = event.u.scalar;
                 rear_valid_ = true;
                 // The front sensor is on-change, push the new fused value ourselves
                 for (auto& [handle, front] : front_lights_) {
@@ -277,16 +333,21 @@ void SensorsSubHal::postEvents(const std::vector<Event>& events, ScopedWakelock 
                 }
             } else if (auto it = front_lights_.find(event.sensorHandle);
                        it != front_lights_.end() && event.sensorType == SensorType::LIGHT) {
+                if (!std::isfinite(event.u.scalar)) {
+                    out.push_back(event);
+                    continue;
+                }
+                Event out_event = event;
                 auto& front = it->second;
-                front.lux = event.u.scalar;
+                front.lux = out_event.u.scalar;
                 front.has_lux = true;
                 if (front.timestamp > 0) {
-                    event.timestamp = std::max(event.timestamp, front.timestamp + 1);
+                    out_event.timestamp = std::max(out_event.timestamp, front.timestamp + 1);
                 }
-                front.timestamp = event.timestamp;
+                front.timestamp = out_event.timestamp;
                 front.sent_lux = FuseLux(front.lux);
-                event.u.scalar = front.sent_lux;
-                out.push_back(event);
+                out_event.u.scalar = front.sent_lux;
+                out.push_back(out_event);
             } else {
                 out.push_back(event);
             }
@@ -331,7 +392,8 @@ Result SensorsSubHal::UpdateRearLight() {
             sampling_period_ns = std::min(sampling_period_ns, fw_rear_.sampling_period_ns);
         }
         max_report_latency_ns = front_active ? 0 : fw_rear_.max_report_latency_ns;
-        do_batch = need && (!rear_batched_ || sampling_period_ns != rear_sampling_period_ns_);
+        do_batch = need && (!rear_batched_ || sampling_period_ns != rear_sampling_period_ns_ ||
+                            max_report_latency_ns != rear_max_report_latency_ns_);
         if (need == rear_on_ && !do_batch) return Result::OK;
     }
 
@@ -341,8 +403,13 @@ Result SensorsSubHal::UpdateRearLight() {
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (do_batch) {
-            rear_sampling_period_ns_ = sampling_period_ns;
-            rear_batched_ = ret == Result::OK;
+            if (ret == Result::OK) {
+                rear_sampling_period_ns_ = sampling_period_ns;
+                rear_max_report_latency_ns_ = max_report_latency_ns;
+                rear_batched_ = true;
+            } else {
+                rear_batched_ = false;
+            }
         }
         do_activate = ret == Result::OK && need != rear_on_;
     }
@@ -374,9 +441,8 @@ bool SensorsSubHal::IsTorchSuppressed() {
                     *static_cast<bool*>(cookie) = value[0] == '1';
                 },
                 &on);
-        if (!on && (torch_on_ || torch_initialized_)) torch_off_ns_ = NowNs();
+        if (!on && torch_on_) torch_off_ns_ = NowNs();
         torch_on_ = on;
-        torch_initialized_ = true;
     }
     return torch_on_ || NowNs() - torch_off_ns_ < kTorchHoldoffNs;
 }
@@ -390,8 +456,8 @@ bool SensorsSubHal::IsTorchSuppressed() {
 }  // namespace android
 
 ISensorsSubHal* sensorsHalGetSubHal_2_1(uint32_t* version) {
-    static ::android::hardware::sensors::V2_1::subhal::implementation::qsh_wrapper::SensorsSubHal
-            sub_hal;
+    static auto* sub_hal = new ::android::hardware::sensors::V2_1::subhal::implementation::
+            qsh_wrapper::SensorsSubHal();
     *version = SUB_HAL_2_1_VERSION;
-    return &sub_hal;
+    return sub_hal;
 }

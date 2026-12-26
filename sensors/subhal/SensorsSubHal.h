@@ -7,9 +7,15 @@
 
 #include <V2_1/SubHal.h>
 #include <sys/system_properties.h>
+#include <utils/StrongPointer.h>
 
+#include <cstdint>
+#include <functional>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <string>
+#include <vector>
 
 namespace android {
 namespace hardware {
@@ -31,6 +37,7 @@ using ::android::hardware::sensors::V2_1::implementation::ISensorsSubHal;
 class SensorsSubHal : public ISensorsSubHal {
   public:
     SensorsSubHal();
+    ~SensorsSubHal() override;
 
     // ISensors
     Return<Result> setOperationMode(OperationMode mode) override;
@@ -121,13 +128,13 @@ class SensorsSubHal : public ISensorsSubHal {
     bool rear_on_ = false;
     bool rear_batched_ = false;
     int64_t rear_sampling_period_ns_ = 0;
+    int64_t rear_max_report_latency_ns_ = 0;
     bool rear_valid_ = false;
     float rear_lux_ = 0;
 
     const prop_info* torch_pi_ = nullptr;
     uint32_t torch_serial_ = 0;
     bool torch_on_ = false;
-    bool torch_initialized_ = false;
     int64_t torch_off_ns_ = INT64_MIN / 2;
 };
 
