@@ -8,6 +8,9 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Inherit some common Lineage stuff.
+EVO_BUILD_TYPE := Unofficial
+TARGET_HAS_UDFPS := true
+TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 TARGET_PROVIDES_WFD := true
 $(call inherit-product, vendor/lineage/config/common_full_phone.mk)
 
@@ -27,11 +30,9 @@ PRODUCT_MANUFACTURER_FOR_ATTESTATION := Xiaomi
 PRODUCT_MODEL_FOR_ATTESTATION := 25102RKBEC
 PRODUCT_NAME_FOR_ATTESTATION := myron
 
-EVO_BUILD_TYPE := Unofficial
 TARGET_BOOT_ANIMATION_RES := 1080
 TARGET_BUILD_APERTURE_CAMERA := true
 TARGET_INCLUDE_ACCORD := false
-TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 
 BUILD_FINGERPRINT := Redmi/myron/myron:17/CP2A.260605.016/OS4.0.6.0.XPMCNXM:user/release-keys
 BUILD_SYSTEM_FINGERPRINT := Redmi/myron/myron:17/CP2A.260605.016/OS4.0.6.0.XPMCNXM:user/release-keys

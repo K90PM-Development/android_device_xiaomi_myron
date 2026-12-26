@@ -82,9 +82,6 @@ PRODUCT_PACKAGES += \
     WifiOverlayMyron \
     WifiOverlayMyronCN
 
-# Udfps
-TARGET_HAS_UDFPS := true
-
 # Novatek D2 DQE & firmware
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/novatek/dqe/1280x2772.raw:$(TARGET_COPY_OUT_ODM)/etc/dqe/1280x2772.raw \
