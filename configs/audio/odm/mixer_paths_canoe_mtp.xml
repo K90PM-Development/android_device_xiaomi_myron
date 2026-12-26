@@ -445,7 +445,7 @@
     </path>
 
     <path name="headset-mic">
-        <ctl name="TX_DEC0 Volume" value="84" />
+        <ctl name="TX_DEC0 Volume" value="90" />
         <path name="amic2" />
     </path>
 
@@ -472,7 +472,7 @@
 
     <path name="va-mic-mono-lpi">
         <path name="va-mic-mono" />
-        <ctl name="VA_DEC2 Volume" value="80" />
+        <ctl name="VA_DEC2 Volume" value="88" />
     </path>
 
     <path name="va-mic-dmic">
@@ -492,18 +492,18 @@
 
     <path name="va-mic-dmic-lpi">
         <path name="va-mic-dmic" />
-        <ctl name="VA_DEC1 Volume" value="80" />
-        <ctl name="VA_DEC2 Volume" value="80" />
+        <ctl name="VA_DEC1 Volume" value="88" />
+        <ctl name="VA_DEC2 Volume" value="88" />
     </path>
 
     <path name="va-mic-asr">
         <!-- top mic -->
         <path name="top-dmic" />
-        <ctl name="TX_DEC1 Volume" value="91" />
+        <ctl name="TX_DEC1 Volume" value="94" />
 
         <!-- bot-main-mic -->
         <path name="bot-main-dmic" />
-        <ctl name="TX_DEC2 Volume" value="91" />
+        <ctl name="TX_DEC2 Volume" value="94" />
     </path>
 
     <!-- Dual MIC devices -->
