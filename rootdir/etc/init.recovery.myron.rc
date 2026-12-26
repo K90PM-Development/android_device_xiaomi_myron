@@ -4,5 +4,5 @@
 #
 
 on boot
-    wait /sys/class/touch/touch_dev/enable_touch_raw
+    wait /sys/class/touch/touch_dev/enable_touch_raw 5
     write /sys/class/touch/touch_dev/enable_touch_raw 0
