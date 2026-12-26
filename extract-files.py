@@ -461,13 +461,63 @@ def blob_fixup_chi_torch_shdr_guard(
         'f50300aa'  # mov x21, x0
     )
 
+    def enc_b(pc: int, target: int) -> int:
+        off = target - pc
+        assert off % 4 == 0 and -(1 << 27) <= off < (1 << 27)
+        return 0x14000000 | ((off >> 2) & 0x03FFFFFF)
+
+    def make_stub(cave: int, resume: int) -> bytes:
+        return struct.pack(
+            '<7I',
+            0x71003C3F,                # cmp  w1, #0xf
+            0x54000068,                # b.hi +0x0c (return 0)
+            0xD10183FF,                # sub  sp, sp, #0x60
+            enc_b(cave + 12, resume),  # b    func_off + 8
+            0x2A1F03E0,                # mov  w0, wzr
+            0xD50323BF,                # autiasp
+            0xD65F03C0,                # ret
+        )
+
     with open(file_path, 'rb') as f:
         data = bytearray(f.read())
 
-    if data.count(sig) != 1:
+    unpatched_count = data.count(sig)
+    if unpatched_count == 0:
+        sig_head = sig[:4]
+        sig_tail = sig[8:]
+        patched_count = 0
+        pos = 0
+        while True:
+            tail_off = data.find(sig_tail, pos)
+            if tail_off == -1:
+                break
+            pos = tail_off + 1
+            if tail_off < 8 or data[tail_off - 8 : tail_off - 4] != sig_head:
+                continue
+            patch_off = tail_off - 4
+            branch = struct.unpack_from('<I', data, patch_off)[0]
+            if (branch & 0xFC000000) != 0x14000000:
+                continue
+            imm26 = branch & 0x03FFFFFF
+            if imm26 & (1 << 25):
+                imm26 -= 1 << 26
+            cave_off = patch_off + (imm26 << 2)
+            if cave_off < 0 or cave_off + 28 > len(data):
+                continue
+            if abs(tail_off - (cave_off + 12)) >= (1 << 27):
+                continue
+            if data[cave_off : cave_off + 28] == make_stub(cave_off, tail_off):
+                patched_count += 1
+        if patched_count == 1:
+            return
         raise ValueError(
             f'{file_path}: expected 1 IsSHDRPreviewCaptureUsecase signature, '
-            f'found {data.count(sig)}'
+            f'found 0 unpatched and {patched_count} patched'
+        )
+    if unpatched_count != 1:
+        raise ValueError(
+            f'{file_path}: expected 1 IsSHDRPreviewCaptureUsecase signature, '
+            f'found {unpatched_count}'
         )
 
     func_off = data.index(sig)
@@ -499,21 +549,7 @@ def blob_fixup_chi_torch_shdr_guard(
     if cave_off + stub_size > page_end or any(data[cave_off : cave_off + stub_size]):
         raise ValueError(f'{file_path}: insufficient zero padding in RX segment')
 
-    def enc_b(pc: int, target: int) -> int:
-        off = target - pc
-        assert off % 4 == 0 and -(1 << 27) <= off < (1 << 27)
-        return 0x14000000 | ((off >> 2) & 0x03FFFFFF)
-
-    stub = struct.pack(
-        '<7I',
-        0x71003C3F,                        # cmp  w1, #0xf
-        0x54000068,                        # b.hi +0x0c (return 0)
-        0xD10183FF,                        # sub  sp, sp, #0x60
-        enc_b(cave_off + 12, resume_off),  # b    func_off + 8
-        0x2A1F03E0,                        # mov  w0, wzr
-        0xD50323BF,                        # autiasp
-        0xD65F03C0,                        # ret
-    )
+    stub = make_stub(cave_off, resume_off)
 
     data[cave_off : cave_off + stub_size] = stub
     struct.pack_into('<I', data, patch_off, enc_b(patch_off, cave_off))
