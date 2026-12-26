@@ -17,10 +17,10 @@ TARGET_SCREEN_DENSITY := 420
 
 # Kernel modules
 BOARD_VENDOR_KERNEL_MODULES_LOAD += \
-	tfa98xx_dlkm.ko \
-	focaltech_touch_3683.ko \
-	nxp-nci.ko \
-	sc96281_comp.ko
+    tfa98xx_dlkm.ko \
+    focaltech_touch_3683.ko \
+    nxp-nci.ko \
+    sc96281_comp.ko
 
 BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD += \
     focaltech_touch_3683.ko \
