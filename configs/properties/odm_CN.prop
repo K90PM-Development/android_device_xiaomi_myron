@@ -1,4 +1,8 @@
 bluetooth.device.default_name=Redmi K90 Pro Max
+persist.vendor.dpm.feature=0
+persist.vendor.dpm.vndr.feature=0
+persist.vendor.dpm.vndr.halservice.enable=0
+persist.vendor.dpmhalservice.enable=0
 ro.product.odm.brand=Redmi
 ro.product.odm.model=25102RKBEC
 ro.product.odm.name=myron
