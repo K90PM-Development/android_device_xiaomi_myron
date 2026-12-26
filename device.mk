@@ -15,6 +15,7 @@ PRODUCT_PACKAGES += \
 
 # Audio overrides (must precede vendor makefile for first-entry-wins)
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/audio/odm/backend_conf.xml:$(TARGET_COPY_OUT_ODM)/etc/backend_conf.xml \
     $(LOCAL_PATH)/configs/audio/odm/mixer_paths_canoe_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_canoe/mixer_paths_canoe_mtp.xml
 
 # Get non-open-source specific aspects
