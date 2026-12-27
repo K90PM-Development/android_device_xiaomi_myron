@@ -3,28 +3,13 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-# Novatek VisDisplay (D2)
+# Activate D2
 TARGET_USES_NOVATEK_VISDISPLAY := true
 
-# Inherit from sm8850-common
-$(call inherit-product, device/xiaomi/sm8850-common/common.mk)
-
-# Recovery
-PRODUCT_PACKAGES += \
-    init.recovery.myron.rc
-
-# Audio overrides (must precede vendor makefile for first-entry-wins)
+# Audio
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/odm/backend_conf.xml:$(TARGET_COPY_OUT_ODM)/etc/backend_conf.xml \
-    $(LOCAL_PATH)/configs/audio/odm/mixer_paths_canoe_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_canoe/mixer_paths_canoe_mtp.xml
-
-# Get non-open-source specific aspects
-$(call inherit-product, vendor/xiaomi/myron/myron-vendor.mk)
-
-# Call miuicamera
-$(call inherit-product, device/xiaomi/myron-miuicamera/device.mk)
-
-PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/audio/odm/mixer_paths_canoe_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_canoe/mixer_paths_canoe_mtp.xml \
     $(LOCAL_PATH)/configs/audio/odm/resourcemanager_canoe_mtp.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/sku_canoe/resourcemanager_canoe_mtp.xml \
     $(LOCAL_PATH)/configs/audio/resourcemanager_canoe_mtp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_canoe/resourcemanager_canoe_mtp.xml \
     $(LOCAL_PATH)/configs/audio/audio_module_config_primary.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/audio_module_config_primary.xml \
@@ -51,39 +36,7 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint3-service.strongbox.nxp \
     android.hardware.weaver2-service.nxp
 
-# Properties
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/properties/odm_CN.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_CN.prop \
-    $(LOCAL_PATH)/configs/properties/odm_GL.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_GL.prop \
-    $(LOCAL_PATH)/configs/properties/system_ext_CN.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_CN.prop \
-    $(LOCAL_PATH)/configs/properties/system_ext_GL.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_GL.prop
-
-# Sensors
-PRODUCT_PACKAGES += \
-    sensors.qsh_wrapper
-
-# USB
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/usb/usb_compositions.conf:$(TARGET_COPY_OUT_ODM)/etc/usb_compositions.conf
-
-# Soong namespaces
-PRODUCT_SOONG_NAMESPACES += \
-    $(LOCAL_PATH)
-
-# Overlays
-PRODUCT_PACKAGES += \
-    ApertureOverlayMyron \
-    FrameworksResMyron \
-    MyronEuiccOverlay \
-    NfcOverlayMyron \
-    SettingsOverlayMyron \
-    SettingsProviderOverlayMyron \
-    SettingsProviderOverlayMyronCN \
-    SystemUIResMyron \
-    WifiOverlayMyron \
-    WifiOverlayMyronCN
-
-# Novatek D2 DQE & firmware
+# Novatek D2 firmware
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/novatek/dqe/1280x2772.raw:$(TARGET_COPY_OUT_ODM)/etc/dqe/1280x2772.raw \
     $(LOCAL_PATH)/novatek/dqe/ASICPCC.xml:$(TARGET_COPY_OUT_ODM)/etc/dqe/ASICPCC.xml \
@@ -125,3 +78,48 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/novatek/firmware/paneldata_0x10000032.bin:$(TARGET_COPY_OUT_ODM)/firmware/paneldata_0x10000032.bin \
     $(LOCAL_PATH)/novatek/firmware/pq_00000000.bin:$(TARGET_COPY_OUT_ODM)/firmware/pq_00000000.bin \
     $(LOCAL_PATH)/novatek/firmware/pq_global_00000000.bin:$(TARGET_COPY_OUT_ODM)/firmware/pq_global_00000000.bin
+
+# Overlays
+PRODUCT_PACKAGES += \
+    ApertureOverlayMyron \
+    FrameworksResMyron \
+    MyronEuiccOverlay \
+    NfcOverlayMyron \
+    SettingsOverlayMyron \
+    SettingsProviderOverlayMyron \
+    SettingsProviderOverlayMyronCN \
+    SystemUIResMyron \
+    WifiOverlayMyron \
+    WifiOverlayMyronCN
+
+# Properties
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/properties/odm_CN.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_CN.prop \
+    $(LOCAL_PATH)/configs/properties/odm_GL.prop:$(TARGET_COPY_OUT_ODM)/etc/odm_GL.prop \
+    $(LOCAL_PATH)/configs/properties/system_ext_CN.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_CN.prop \
+    $(LOCAL_PATH)/configs/properties/system_ext_GL.prop:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/system_ext_GL.prop
+
+# Recovery
+PRODUCT_PACKAGES += \
+    init.recovery.myron.rc
+
+# Sensors
+PRODUCT_PACKAGES += \
+    sensors.qsh_wrapper
+
+# USB
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/usb/usb_compositions.conf:$(TARGET_COPY_OUT_ODM)/etc/usb_compositions.conf
+
+# Soong namespaces
+PRODUCT_SOONG_NAMESPACES += \
+    $(LOCAL_PATH)
+
+# Inherit from sm8850-common
+$(call inherit-product, device/xiaomi/sm8850-common/common.mk)
+
+# Get non-open-source specific aspects
+$(call inherit-product, vendor/xiaomi/myron/myron-vendor.mk)
+
+# Call miuicamera
+$(call inherit-product, device/xiaomi/myron-miuicamera/device.mk)
