@@ -118,11 +118,9 @@ Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_peri
             return Result::BAD_VALUE;
         }
         FrameworkRear prev_fw_rear;
-        bool prev_rear_batched;
         {
             std::lock_guard<std::mutex> lock(mutex_);
             prev_fw_rear = fw_rear_;
-            prev_rear_batched = rear_batched_;
             fw_rear_.sampling_period_ns = sampling_period_ns;
             fw_rear_.max_report_latency_ns = max_report_latency_ns;
             if (fw_rear_.active) rear_batched_ = false;
@@ -131,7 +129,6 @@ Return<Result> SensorsSubHal::batch(int32_t sensor_handle, int64_t sampling_peri
         if (ret != Result::OK) {
             std::lock_guard<std::mutex> lock(mutex_);
             fw_rear_ = prev_fw_rear;
-            rear_batched_ = prev_rear_batched;
         }
         return ret;
     }
@@ -188,6 +185,7 @@ Return<void> SensorsSubHal::getSensorsList_2_1(ISensors::getSensorsList_2_1_cb _
     std::vector<SensorInfo> sensors;
     impl_->getSensorsList_2_1([&](const auto& list) { sensors = list; });
 
+    std::lock_guard<std::mutex> control_lock(control_mutex_);
     std::lock_guard<std::mutex> lock(mutex_);
     int32_t prev_rear_handle = rear_handle_;
     rear_handle_ = -1;
@@ -200,6 +198,7 @@ Return<void> SensorsSubHal::getSensorsList_2_1(ISensors::getSensorsList_2_1_cb _
         }
     }
     if (rear_handle_ != prev_rear_handle) {
+        fw_rear_.active = false;
         rear_on_ = false;
         rear_batched_ = false;
         rear_sampling_period_ns_ = 0;

@@ -504,7 +504,8 @@ def blob_fixup_chi_torch_shdr_guard(
             cave_off = patch_off + (imm26 << 2)
             if cave_off < 0 or cave_off + 28 > len(data):
                 continue
-            if abs(tail_off - (cave_off + 12)) >= (1 << 27):
+            delta = tail_off - (cave_off + 12)
+            if not (-(1 << 27) <= delta < (1 << 27)):
                 continue
             if data[cave_off : cave_off + 28] == make_stub(cave_off, tail_off):
                 patched_count += 1
