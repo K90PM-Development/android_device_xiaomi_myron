@@ -8,7 +8,7 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
 # Inherit some common Lineage stuff.
-EVO_BUILD_TYPE := Unofficial
+SYNK_BUILD_TYPE := Official
 TARGET_HAS_UDFPS := true
 TARGET_PROVIDES_FACE_UNLOCK_HAL := true
 TARGET_PROVIDES_WFD := true
